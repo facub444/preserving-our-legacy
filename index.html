@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facundo Baigoria — Portfolio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #f4f2ee;
+    --surface: #eae8e3;
+    --border:  #d0cdc6;
+    --text:    #1a1a18;
+    --muted:   #8a877f;
+    --accent:  #316ab4;
+    --white:   #ffffff;
+    --shadow:  0 4px 32px rgba(49,106,180,0.10), 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.3s ease;
+    z-index: 500;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 2px solid var(--text);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+
+  .brand-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.85rem 1.6rem;
+    border-right: 2px solid var(--text);
+    gap: 0.15rem;
+    min-width: fit-content;
+  }
+
+  .brand-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .brand-role {
+    font-size: 0.62rem;
+    font-weight: 300;
+    letter-spacing: 0.24em;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .doc-title-block {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 1.6rem;
+    overflow: hidden;
+  }
+
+  .doc-title {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: stretch;
+    border-left: 2px solid var(--text);
+  }
+
+  .page-counter {
+    display: flex;
+    align-items: center;
+    padding: 0 1.2rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    border-right: 2px solid var(--text);
+    white-space: nowrap;
+  }
+
+  .header-btn {
+    display: flex;
+    align-items: center;
+    padding: 0 1.4rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+
+  .header-btn:hover { color: var(--white); background: var(--accent); }
+
+  /* ── Upload zone ── */
+  #upload-zone {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    gap: 2.5rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .upload-headline {
+    text-align: center;
+  }
+
+  .upload-headline .hl-main {
+    display: block;
+    font-size: clamp(3.5rem, 9vw, 6.5rem);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 0.88;
+    color: var(--text);
+  }
+
+  .upload-headline .hl-sub {
+    display: block;
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    font-weight: 300;
+    letter-spacing: 0.34em;
+    color: var(--accent);
+    margin-top: 0.7rem;
+  }
+
+  .drop-area {
+    border: 2px solid var(--text);
+    padding: 2.5rem 3.5rem;
+    text-align: center;
+    cursor: pointer;
+    max-width: 400px;
+    width: 100%;
+    transition: background 0.15s, border-color 0.15s;
+    position: relative;
+  }
+
+  .drop-area::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+    transition: border-color 0.15s;
+  }
+
+  .drop-area:hover, .drop-area.dragover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .drop-area:hover::before, .drop-area.dragover::before {
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .drop-area:hover .drop-icon,
+  .drop-area.dragover .drop-icon { color: var(--white); }
+
+  .drop-area:hover .drop-label,
+  .drop-area.dragover .drop-label { color: var(--white); }
+
+  .drop-area:hover .drop-hint,
+  .drop-area.dragover .drop-hint { color: rgba(255,255,255,0.55); }
+
+  .drop-area input { display: none; }
+
+  .drop-icon {
+    font-size: 1.6rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    display: block;
+    transition: color 0.15s;
+  }
+
+  .drop-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+    transition: color 0.15s;
+  }
+
+  .drop-hint {
+    font-size: 0.62rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+
+  .divider {
+    font-size: 0.6rem;
+    font-weight: 300;
+    letter-spacing: 0.26em;
+    color: var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .url-row {
+    display: flex;
+    max-width: 400px;
+    width: 100%;
+    border: 2px solid var(--text);
+  }
+
+  .url-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 0.72rem 1rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    outline: none;
+    min-width: 0;
+  }
+
+  .url-row input::placeholder { color: var(--muted); }
+
+  .url-row button {
+    background: var(--text);
+    border: none;
+    color: var(--bg);
+    padding: 0.72rem 1.3rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .url-row button:hover { background: var(--accent); }
+
+  /* ── Viewer ── */
+  #viewer { display: none; flex: 1; flex-direction: column; align-items: center; }
+  #viewer.active { display: flex; }
+
+  #canvas-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 5rem;
+    width: 100%;
+  }
+
+  #spread {
+    display: flex;
+    gap: 3px;
+    align-items: flex-start;
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .page-wrapper {
+    flex-shrink: 0;
+    animation: pageReveal 0.3s ease both;
+  }
+
+  .page-wrapper canvas {
+    display: block;
+    box-shadow: var(--shadow);
+  }
+
+  @keyframes pageReveal {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg);
+    border: 2px solid var(--text);
+    color: var(--text);
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    z-index: 50;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .nav-arrow:hover { background: var(--accent); border-color: var(--accent); color: var(--white); }
+  .nav-arrow:disabled { opacity: 0.15; cursor: default; pointer-events: none; }
+  #btn-prev { left: 1rem; }
+  #btn-next { right: 1rem; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 2px solid var(--text);
+    display: flex;
+    align-items: stretch;
+    min-height: 54px;
+  }
+
+  #thumb-strip {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    overflow-x: auto;
+    padding: 0.5rem 1rem;
+    flex: 1;
+    border-right: 2px solid var(--text);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .thumb {
+    flex-shrink: 0;
+    width: 28px;
+    height: 40px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.38;
+    transition: opacity 0.15s, border-color 0.15s;
+  }
+
+  .thumb canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.active { opacity: 1; border: 2px solid var(--accent); }
+  .thumb:hover  { opacity: 0.72; }
+
+  .footer-controls { display: flex; align-items: stretch; }
+
+  .zoom-group {
+    display: flex;
+    align-items: stretch;
+    border-right: 2px solid var(--text);
+  }
+
+  .zoom-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    width: 38px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+    transition: color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .zoom-btn:first-child { border-right: 1px solid var(--border); }
+  .zoom-btn:last-child  { border-left: 1px solid var(--border); }
+  .zoom-btn:hover { color: var(--white); background: var(--accent); }
+
+  .zoom-level {
+    display: flex;
+    align-items: center;
+    padding: 0 0.8rem;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    min-width: 50px;
+    justify-content: center;
+  }
+
+  .footer-newpdf {
+    display: flex;
+    align-items: center;
+    padding: 0 1.4rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+    white-space: nowrap;
+    border: none;
+    background: transparent;
+  }
+
+  .footer-newpdf:hover { color: var(--white); background: var(--accent); }
+
+  /* ── Loading ── */
+  #loading {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(244,242,238,0.9);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1.2rem;
+    z-index: 400;
+  }
+
+  #loading.active { display: flex; }
+
+  .spinner {
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    color: var(--muted);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .doc-title-block { display: none; }
+    #canvas-area { padding: 2rem 3.5rem; }
+    #btn-prev { left: 0.3rem; }
+    #btn-next { right: 0.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p class="loading-text">Rendering document</p>
+</div>
+
+<header>
+  <div class="brand-block">
+    <span class="brand-name">Facundo Baigoria</span>
+    <span class="brand-role">Editorial Design</span>
+  </div>
+  <div class="doc-title-block">
+    <span class="doc-title" id="doc-title">Portfolio Viewer</span>
+  </div>
+  <div class="header-right">
+    <span class="page-counter" id="page-counter"></span>
+    <label class="header-btn" for="file-input-header">
+      Load PDF
+      <input type="file" id="file-input-header" accept=".pdf" style="display:none;">
+    </label>
+  </div>
+</header>
+
+<div id="upload-zone">
+  <div class="upload-headline">
+    <span class="hl-main">Portfolio</span>
+    <span class="hl-sub">Editorial Design</span>
+  </div>
+
+  <div class="drop-area" id="drop-area">
+    <input type="file" id="file-input" accept=".pdf">
+    <span class="drop-icon">▣</span>
+    <span class="drop-label">Drop PDF here or click</span>
+    <span class="drop-hint">Any project document</span>
+  </div>
+
+  <span class="divider">Or load from URL</span>
+
+  <div class="url-row">
+    <input type="text" id="url-input" placeholder="https://example.com/document.pdf">
+    <button id="url-btn">Load</button>
+  </div>
+</div>
+
+<div id="viewer">
+  <div id="canvas-area">
+    <button class="nav-arrow" id="btn-prev">&#8592;</button>
+    <div id="spread"></div>
+    <button class="nav-arrow" id="btn-next">&#8594;</button>
+  </div>
+
+  <footer>
+    <div id="thumb-strip"></div>
+    <div class="footer-controls">
+      <div class="zoom-group">
+        <button class="zoom-btn" id="zoom-out">−</button>
+        <span class="zoom-level" id="zoom-level">100%</span>
+        <button class="zoom-btn" id="zoom-in">+</button>
+      </div>
+      <label class="footer-newpdf" for="file-input-footer">
+        New PDF
+        <input type="file" id="file-input-footer" accept=".pdf" style="display:none;">
+      </label>
+    </div>
+  </footer>
+</div>
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  let pdfDoc = null, currentPage = 1, zoomScale = 1.0;
+  const MAX_WIDTH = () => Math.min(window.innerWidth * 0.80, 960);
+
+  const uploadZone  = document.getElementById('upload-zone');
+  const viewer      = document.getElementById('viewer');
+  const spread      = document.getElementById('spread');
+  const thumbStrip  = document.getElementById('thumb-strip');
+  const pageCounter = document.getElementById('page-counter');
+  const docTitle    = document.getElementById('doc-title');
+  const progressBar = document.getElementById('progress-bar');
+  const loading     = document.getElementById('loading');
+  const btnPrev     = document.getElementById('btn-prev');
+  const btnNext     = document.getElementById('btn-next');
+  const zoomLevelEl = document.getElementById('zoom-level');
+
+  async function loadPDF(source, name) {
+    loading.classList.add('active');
+    progressBar.style.width = '15%';
+    try {
+      const task = pdfjsLib.getDocument(source);
+      task.onProgress = ({ loaded, total }) => {
+        if (total) progressBar.style.width = (15 + (loaded / total) * 65) + '%';
+      };
+      pdfDoc = await task.promise;
+      progressBar.style.width = '90%';
+      currentPage = 1;
+      docTitle.textContent = (name || 'Document').toUpperCase();
+      uploadZone.style.display = 'none';
+      viewer.classList.add('active');
+      await buildThumbs();
+      progressBar.style.width = '100%';
+      setTimeout(() => progressBar.style.width = '0%', 400);
+      await renderSpread();
+    } catch(e) {
+      alert('Could not load PDF. If using a URL, the server must allow CORS.');
+      progressBar.style.width = '0%';
+    }
+    loading.classList.remove('active');
+  }
+
+  async function renderSpread() {
+    spread.innerHTML = '';
+    const isMobile = window.innerWidth < 700;
+    const showTwo = !isMobile && currentPage > 1 && currentPage < pdfDoc.numPages;
+    const pages = showTwo ? [currentPage, currentPage + 1] : [currentPage];
+
+    const fp = await pdfDoc.getPage(pages[0]);
+    const vp0 = fp.getViewport({ scale: 1 });
+    const avail = (MAX_WIDTH() / (showTwo ? 2 : 1)) - (showTwo ? 3 : 0);
+    const autoScale = (avail / vp0.width) * zoomScale;
+
+    for (const num of pages) {
+      const page = await pdfDoc.getPage(num);
+      const vp = page.getViewport({ scale: autoScale });
+      const canvas = document.createElement('canvas');
+      canvas.width  = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'page-wrapper';
+      wrapper.appendChild(canvas);
+      spread.appendChild(wrapper);
+    }
+    updateNav(); updateCounter(); highlightThumb();
+  }
+
+  async function buildThumbs() {
+    thumbStrip.innerHTML = '';
+    for (let i = 1; i <= pdfDoc.numPages; i++) {
+      const page = await pdfDoc.getPage(i);
+      const vp = page.getViewport({ scale: 0.12 });
+      const canvas = document.createElement('canvas');
+      canvas.width  = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      const thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      thumb.dataset.page = i;
+      thumb.appendChild(canvas);
+      thumb.addEventListener('click', () => { currentPage = i; renderSpread(); });
+      thumbStrip.appendChild(thumb);
+    }
+  }
+
+  function highlightThumb() {
+    document.querySelectorAll('.thumb').forEach(t =>
+      t.classList.toggle('active', parseInt(t.dataset.page) === currentPage)
+    );
+    const a = thumbStrip.querySelector('.thumb.active');
+    if (a) a.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }
+
+  function updateNav() {
+    btnPrev.disabled = currentPage <= 1;
+    btnNext.disabled = currentPage >= pdfDoc.numPages;
+  }
+
+  function updateCounter() {
+    pageCounter.textContent = `${currentPage} / ${pdfDoc.numPages}`;
+  }
+
+  btnPrev.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderSpread(); } });
+  btnNext.addEventListener('click', () => { if (currentPage < pdfDoc.numPages) { currentPage++; renderSpread(); } });
+
+  document.addEventListener('keydown', e => {
+    if (!pdfDoc) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { if (currentPage < pdfDoc.numPages) { currentPage++; renderSpread(); } }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { if (currentPage > 1) { currentPage--; renderSpread(); } }
+  });
+
+  document.getElementById('zoom-in').addEventListener('click', () => {
+    zoomScale = Math.min(zoomScale + 0.15, 2.5);
+    zoomLevelEl.textContent = Math.round(zoomScale * 100) + '%';
+    renderSpread();
+  });
+  document.getElementById('zoom-out').addEventListener('click', () => {
+    zoomScale = Math.max(zoomScale - 0.15, 0.4);
+    zoomLevelEl.textContent = Math.round(zoomScale * 100) + '%';
+    renderSpread();
+  });
+
+  function handleFile(file) {
+    if (!file || file.type !== 'application/pdf') return;
+    const reader = new FileReader();
+    reader.onload = e => loadPDF({ data: e.target.result }, file.name.replace('.pdf',''));
+    reader.readAsArrayBuffer(file);
+  }
+
+  ['file-input','file-input-header','file-input-footer'].forEach(id =>
+    document.getElementById(id).addEventListener('change', e => handleFile(e.target.files[0]))
+  );
+
+  const dropArea = document.getElementById('drop-area');
+  dropArea.addEventListener('click', () => document.getElementById('file-input').click());
+  dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('dragover'); });
+  dropArea.addEventListener('dragleave', () => dropArea.classList.remove('dragover'));
+  dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+
+  const urlInput = document.getElementById('url-input');
+  document.getElementById('url-btn').addEventListener('click', () => {
+    const u = urlInput.value.trim();
+    if (u) loadPDF(u, u.split('/').pop().replace('.pdf',''));
+  });
+  urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('url-btn').click(); });
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (pdfDoc) renderSpread(); }, 200);
+  });
+</script>
+</body>
+</html>
